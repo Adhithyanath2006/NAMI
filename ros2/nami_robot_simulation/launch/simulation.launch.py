@@ -8,7 +8,7 @@ from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description():
-    package_share = FindPackageShare("companion_robot_description")
+    package_share = FindPackageShare("nami_robot_simulation")
     xacro_file = PathJoinSubstitution(
         [package_share, "urdf", "companion_robot.gazebo.xacro"]
     )

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.8)
-project(companion_robot_description)
+project(nami_robot_description)
 find_package(ament_cmake REQUIRED)
 install(DIRECTORY urdf meshes launch DESTINATION share/${PROJECT_NAME})
 ament_package()

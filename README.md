@@ -1,84 +1,122 @@
-# NAMI
+# NAMI | Companion Robot
 
-NAMI is a companion-robot project containing a ROS 2 robot description, 3D model assets, STL parts, Blender source files, reference images, and a browser-based robot simulator.
+NAMI combines an interactive browser joint tester, ROS 2 visualization and simulation, procedural 3D model generation, exported robot models, printable parts, and design references.
 
-![NAMI project reference board](IMAGES/00_complete_reference_board.png)
+![NAMI project reference board](assets/reference-images/00_complete_reference_board.png)
 
-## Repository architecture
+## Architecture
 
-The repository is arranged by project artifact and runtime. The two ROS description folders are alternative packages, not nested dependencies.
+The repository is grouped by user-facing feature and asset purpose. The arrows below show how source models and descriptions feed the runnable applications.
 
 ```mermaid
 flowchart TD
     NAMI["NAMI repository"]
 
-    NAMI --> ART["Artifact/"]
-    ART --> SIMHTML["Browser robot simulator"]
-    ART --> DOC["Project reference"]
+    NAMI --> APPS["apps/"]
+    APPS --> WEB["browser-simulator/<br/>Interactive joint inspector and manual testing"]
 
-    NAMI --> IMAGES["IMAGES/<br/>Reference and assembly views"]
-    NAMI --> FILES["files/<br/>Blender source and GLB models"]
-    NAMI --> STL["robot_stl_parts/<br/>Printable part meshes"]
+    NAMI --> ROS["ros2/"]
+    ROS --> DESC["nami_robot_description/<br/>RViz2 model viewer"]
+    ROS --> SIM["nami_robot_simulation/<br/>Gazebo Classic + ros2_control + RViz2"]
+    SIM --> URDF["URDF + Gazebo Xacro"]
+    SIM --> CTRL["Position trajectory and joint-state controllers"]
+    SIM --> MESH["Visual meshes + simplified collision boxes"]
+    SIM --> WORLD["Gazebo world"]
 
-    NAMI --> ROS["ROS 2 descriptions"]
-    ROS --> CLASSIC["companion_robot_description/<br/>Humble + Gazebo Classic + RViz2"]
-    CLASSIC --> URDF["urdf/<br/>Robot model + Gazebo ros2_control"]
-    CLASSIC --> ASSETS["meshes/<br/>Visual meshes + simplified collisions"]
-    CLASSIC --> LAUNCH["launch/<br/>RViz and simulation entry points"]
-    CLASSIC --> CONTROL["config/<br/>Joint controllers"]
-    CLASSIC --> WORLD["worlds/<br/>Gazebo Classic world"]
+    NAMI --> MODELS["models/"]
+    MODELS --> SOURCE["blender/source/<br/>Procedural geometry and export pipeline"]
+    SOURCE --> GLB["exports/glb/<br/>Assembled, exploded, and module models"]
+    MODELS --> LIMITS["blender/joint_limits.csv"]
 
-    ROS --> ORIGINAL["companion_robot_description_urdf/<br/>Original RViz-focused variant"]
+    NAMI --> ASSETS["assets/"]
+    ASSETS --> REF["reference-images/"]
+    ASSETS --> PRINT["printable-parts/<br/>STL parts + parts list"]
+    ASSETS --> DEMO["demos/<br/>Project and simulator recordings"]
+
+    NAMI --> DOCS["docs/design/<br/>Design reference PDF"]
 ```
 
-### Directory map
+### Feature map
 
-| Path | Responsibility |
-| --- | --- |
-| `Artifact/` | Browser simulator and project reference document. |
-| `IMAGES/` | Robot views, assemblies, mechanisms, electronics, and material references. |
-| `files/` | Blender scripts and source, robot modules, and assembled/exploded GLB models. |
-| `robot_stl_parts/` | Printable/component STL files and parts list. |
-| `companion_robot_description/` | ROS 2 Humble package for RViz2 and Gazebo Classic simulation. |
-| `companion_robot_description_urdf/` | Original ROS 2 RViz-focused description package. |
+| Feature | Location | What it provides |
+| --- | --- | --- |
+| Browser joint testing | [`apps/browser-simulator/`](apps/browser-simulator/) | Select robot components, inspect and manually adjust joints. Stream data shown in the browser is simulated. |
+| RViz2 visualization | [`ros2/nami_robot_description/`](ros2/nami_robot_description/) | Standalone ROS 2 description package with a joint-state GUI and RViz display. |
+| Gazebo simulation and control | [`ros2/nami_robot_simulation/`](ros2/nami_robot_simulation/) | Gazebo Classic world, robot spawning, `gazebo_ros2_control`, and controllers for all movable joints; RViz2 runs alongside it. |
+| Procedural model source | [`models/blender/source/`](models/blender/source/) | Python geometry, robot assembly, reference-texture handling, and GLB/preview export scripts. |
+| 3D model exports | [`models/exports/glb/`](models/exports/glb/) | Assembled and exploded GLB models plus individual robot modules. |
+| Printable components | [`assets/printable-parts/`](assets/printable-parts/) | STL parts grouped by robot component and a parts list. |
+| Design and demos | [`assets/reference-images/`](assets/reference-images/) · [`assets/demos/`](assets/demos/) · [`docs/design/`](docs/design/) | Reference boards, recordings, and the design PDF. |
 
-### Simulation launch flow
+### Runtime flow
 
 ```mermaid
 flowchart LR
-    LAUNCH["simulation.launch.py"] --> XACRO["Xacro: URDF + ros2_control"]
-    XACRO --> RSP["robot_state_publisher"]
-    XACRO --> SPAWN["Gazebo Classic spawn"]
-    SPAWN --> GZCONTROL["gazebo_ros2_control"]
-    GZCONTROL --> CONTROLLERS["Joint state broadcaster<br/>Joint trajectory controller"]
+    DISPLAY["display.launch.py"] --> GUI["Joint state publisher GUI"]
+    DISPLAY --> RSP["robot_state_publisher"]
+    GUI --> RSP
     RSP --> RVIZ["RViz2"]
-    GZCONTROL --> RVIZ
+
+    SIMLAUNCH["simulation.launch.py"] --> XACRO["Xacro: URDF + ros2_control"]
+    XACRO --> RSP
+    SIMLAUNCH --> GAZEBO["Gazebo Classic"]
+    GAZEBO --> SPAWN["Spawn robot"]
+    SPAWN --> CONTROL["gazebo_ros2_control"]
+    CONTROL --> BROADCAST["joint_state_broadcaster"]
+    CONTROL --> TRAJECTORY["joint_trajectory_controller"]
+    BROADCAST --> RSP
+    RSP --> RVIZ
 ```
 
-## Browser simulator
+## ROS 2: RViz2 and Gazebo Classic
 
-Open [Artifact/Companion robot simulator.html](Artifact/Companion%20robot%20simulator.html) in a modern browser. The simulator provides a visual joint inspector and manual joint controls. Its displayed stream data is simulated.
+Both ROS packages have unique names and can be built in the same ROS 2 Humble workspace. Gazebo Classic and `gazebo_ros2_control` are required for simulation.
 
-## ROS 2 visualization and simulation
-
-The repository includes two description variants. Both currently declare the ROS package name `companion_robot_description`, so put only one of these folders in a given colcon workspace's `src` directory:
-
-- `companion_robot_description/` supports RViz2 and Gazebo Classic on ROS 2 Humble. It uses simplified box collisions, the URDF's existing per-link mass and inertia values, and a position trajectory controller.
-- `companion_robot_description_urdf/` is the original RViz-focused package.
-
-For the newer package, install ROS 2 Humble, Gazebo Classic, and the `gazebo_ros2_control` packages. Copy `companion_robot_description/` into a ROS 2 workspace's `src` directory, then build and launch:
+From the repository root in a ROS 2 Humble environment:
 
 ```bash
+mkdir -p ~/ros2_ws/src
+cp -r ros2/nami_robot_description ros2/nami_robot_simulation ~/ros2_ws/src/
 cd ~/ros2_ws
 source /opt/ros/humble/setup.bash
 rosdep install --from-paths src --ignore-src -r -y
-colcon build --packages-select companion_robot_description
+colcon build --packages-select nami_robot_description nami_robot_simulation
 source install/setup.bash
-ros2 launch companion_robot_description simulation.launch.py
 ```
 
-`simulation.launch.py` starts Gazebo Classic and RViz2 together. The `joint_trajectory_controller` accepts trajectory actions for all movable joints; use `display.launch.py` for RViz2-only viewing with the joint-state GUI. The existing mass and inertia values are retained as simulation estimates and should be replaced with measured values for physically accurate simulation.
+Launch either workflow in a terminal. To run both at once, use a second terminal:
+
+```bash
+ros2 launch nami_robot_description display.launch.py
+ros2 launch nami_robot_simulation simulation.launch.py
+```
+
+The simulation exposes a `joint_trajectory_controller` action for joint testing. The existing per-link masses and inertias are simulation estimates, not verified physical measurements.
+
+## Browser joint tester
+
+Open [`apps/browser-simulator/index.html`](apps/browser-simulator/index.html) in a modern browser. It runs locally as a standalone page and provides a visual joint inspector and manual controls. It does not connect to ROS or live robot telemetry; its displayed stream data is simulated. See [`joint-controls.md`](apps/browser-simulator/joint-controls.md) for the controls documented for the simulator.
+
+## Rebuild the procedural models
+
+The generator uses Python with NumPy and Pillow. From the repository root:
+
+```bash
+python models/blender/source/export.py assets/reference-images/00_complete_reference_board.png models/exports/glb
+```
+
+The export script writes assembled and exploded GLB files, joint limits, module bundle, and previews into the chosen output directory. The checked-in individual module GLBs are in [`models/exports/glb/modules/`](models/exports/glb/modules/). To apply the joint rotation limits in Blender, open [`blender_setup.py`](models/exports/glb/blender_setup.py) beside `robot_assembled.glb` and run it from Blender's Scripting workspace.
+
+## Repository map
+
+```text
+apps/       User-facing browser application
+assets/     Reference images, demo recordings, and printable components
+docs/       Design documentation
+models/     Procedural model source, limits, and GLB exports
+ros2/       Independently buildable ROS 2 packages
+```
 
 ## Licensing
 
-The ROS 2 package manifest currently identifies the package license as `Proprietary`. Public availability of this repository does not by itself grant permission to reuse or redistribute its contents.
+The ROS package manifests identify the packages as `Proprietary`. Public availability of this repository does not grant permission to reuse or redistribute its contents.
