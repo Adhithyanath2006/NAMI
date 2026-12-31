@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<robot name="companion_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find companion_robot_description)/urdf/companion_robot.urdf"/>
+
+  <xacro:macro name="control_joint" params="joint_name">
+    <joint name="${joint_name}">
+      <command_interface name="position"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gazebo_ros2_control/GazeboSystem</plugin>
+    </hardware>
+    <xacro:control_joint joint_name="waistyaw"/>
+    <xacro:control_joint joint_name="neckyaw"/>
+    <xacro:control_joint joint_name="neckpitch"/>
+    <xacro:control_joint joint_name="shoulderpitch_r"/>
+    <xacro:control_joint joint_name="shoulderroll_r"/>
+    <xacro:control_joint joint_name="elbow_r"/>
+    <xacro:control_joint joint_name="wristroll_r"/>
+    <xacro:control_joint joint_name="wristpitch_r"/>
+    <xacro:control_joint joint_name="index1_r"/>
+    <xacro:control_joint joint_name="index2_r"/>
+    <xacro:control_joint joint_name="index3_r"/>
+    <xacro:control_joint joint_name="middle1_r"/>
+    <xacro:control_joint joint_name="middle2_r"/>
+    <xacro:control_joint joint_name="middle3_r"/>
+    <xacro:control_joint joint_name="ring1_r"/>
+    <xacro:control_joint joint_name="ring2_r"/>
+    <xacro:control_joint joint_name="ring3_r"/>
+    <xacro:control_joint joint_name="little1_r"/>
+    <xacro:control_joint joint_name="little2_r"/>
+    <xacro:control_joint joint_name="little3_r"/>
+    <xacro:control_joint joint_name="thumb1_r"/>
+    <xacro:control_joint joint_name="thumb2_r"/>
+    <xacro:control_joint joint_name="shoulderpitch_l"/>
+    <xacro:control_joint joint_name="shoulderroll_l"/>
+    <xacro:control_joint joint_name="elbow_l"/>
+    <xacro:control_joint joint_name="wristroll_l"/>
+    <xacro:control_joint joint_name="wristpitch_l"/>
+    <xacro:control_joint joint_name="index1_l"/>
+    <xacro:control_joint joint_name="index2_l"/>
+    <xacro:control_joint joint_name="index3_l"/>
+    <xacro:control_joint joint_name="middle1_l"/>
+    <xacro:control_joint joint_name="middle2_l"/>
+    <xacro:control_joint joint_name="middle3_l"/>
+    <xacro:control_joint joint_name="ring1_l"/>
+    <xacro:control_joint joint_name="ring2_l"/>
+    <xacro:control_joint joint_name="ring3_l"/>
+    <xacro:control_joint joint_name="little1_l"/>
+    <xacro:control_joint joint_name="little2_l"/>
+    <xacro:control_joint joint_name="little3_l"/>
+    <xacro:control_joint joint_name="thumb1_l"/>
+    <xacro:control_joint joint_name="thumb2_l"/>
+    <xacro:control_joint joint_name="hiproll_r"/>
+    <xacro:control_joint joint_name="hippitch_r"/>
+    <xacro:control_joint joint_name="knee_r"/>
+    <xacro:control_joint joint_name="anklepitch_r"/>
+    <xacro:control_joint joint_name="ankleroll_r"/>
+    <xacro:control_joint joint_name="hiproll_l"/>
+    <xacro:control_joint joint_name="hippitch_l"/>
+    <xacro:control_joint joint_name="knee_l"/>
+    <xacro:control_joint joint_name="anklepitch_l"/>
+    <xacro:control_joint joint_name="ankleroll_l"/>
+  </ros2_control>
+
+  <gazebo>
+    <plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so">
+      <robot_param>robot_description</robot_param>
+      <robot_param_node>robot_state_publisher</robot_param_node>
+      <parameters>$(find companion_robot_description)/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+</robot>

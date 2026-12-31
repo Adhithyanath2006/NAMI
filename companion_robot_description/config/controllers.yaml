@@ -1,0 +1,70 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    joint_trajectory_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+joint_trajectory_controller:
+  ros__parameters:
+    joints:
+      - waistyaw
+      - neckyaw
+      - neckpitch
+      - shoulderpitch_r
+      - shoulderroll_r
+      - elbow_r
+      - wristroll_r
+      - wristpitch_r
+      - index1_r
+      - index2_r
+      - index3_r
+      - middle1_r
+      - middle2_r
+      - middle3_r
+      - ring1_r
+      - ring2_r
+      - ring3_r
+      - little1_r
+      - little2_r
+      - little3_r
+      - thumb1_r
+      - thumb2_r
+      - shoulderpitch_l
+      - shoulderroll_l
+      - elbow_l
+      - wristroll_l
+      - wristpitch_l
+      - index1_l
+      - index2_l
+      - index3_l
+      - middle1_l
+      - middle2_l
+      - middle3_l
+      - ring1_l
+      - ring2_l
+      - ring3_l
+      - little1_l
+      - little2_l
+      - little3_l
+      - thumb1_l
+      - thumb2_l
+      - hiproll_r
+      - hippitch_r
+      - knee_r
+      - anklepitch_r
+      - ankleroll_r
+      - hiproll_l
+      - hippitch_l
+      - knee_l
+      - anklepitch_l
+      - ankleroll_l
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    allow_partial_joints_goal: true
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
