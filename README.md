@@ -8,6 +8,7 @@ NAMI is a companion-robot project containing a ROS 2 robot description, 3D model
 
 - `Artifact/` — companion robot simulator and project reference document.
 - `IMAGES/` — robot views, assemblies, mechanisms, internal structure, electronics, and material references.
+- `companion_robot_description/` — additional ROS 2 description variant with its own RViz configuration and mesh assets.
 - `companion_robot_description_urdf/` — ROS 2 package with the URDF model, visual and collision meshes, and RViz launch file.
 - `files/` — assembled and exploded GLB models, robot modules, Blender scripts, and source code.
 - `robot_stl_parts/` — printable/component STL files and parts list.
@@ -30,6 +31,8 @@ ros2 launch companion_robot_description display.launch.py
 ```
 
 Replace `<ros2-distro>` with the installed ROS 2 distribution. The launch file starts `robot_state_publisher`, the joint-state GUI, and RViz.
+
+Both description directories declare the ROS 2 package name `companion_robot_description`; use only one of them in a given colcon workspace.
 
 ## Licensing
 
